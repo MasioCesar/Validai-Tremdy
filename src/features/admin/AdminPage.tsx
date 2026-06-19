@@ -1,0 +1,185 @@
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { LoadingState } from '@/components/ui/StateBlock'
+import { UserFormModal } from '@/features/admin/UserFormModal'
+import { CriterionFormModal } from '@/features/admin/CriterionFormModal'
+import {
+  useCriteria,
+  useDeleteCriterion,
+  useDeleteUser,
+  useUsers,
+} from '@/hooks/useData'
+import { toast } from '@/store/toast'
+import { DIMENSION_LABELS, ROLE_LABELS } from '@/domain/types'
+import type { Criterion, Role, User } from '@/domain/types'
+
+const roleTone: Record<Role, 'brand' | 'green' | 'slate'> = {
+  admin: 'brand',
+  avaliador: 'green',
+  gestor: 'slate',
+}
+
+function IconBtn({ onClick, danger, label, children }: { onClick: () => void; danger?: boolean; label: string; children: ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      className={`rounded-md p-1.5 transition-colors ${danger ? 'text-slate-400 hover:bg-red-50 hover:text-red-500' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function AdminPage() {
+  const { data: users = [], isLoading: loadingUsers } = useUsers()
+  const { data: criteria = [], isLoading: loadingCriteria } = useCriteria()
+  const deleteUser = useDeleteUser()
+  const deleteCriterion = useDeleteCriterion()
+
+  const [userModal, setUserModal] = useState<{ open: boolean; initial: User | null }>({ open: false, initial: null })
+  const [critModal, setCritModal] = useState<{ open: boolean; initial: Criterion | null }>({ open: false, initial: null })
+  const [delUser, setDelUser] = useState<User | null>(null)
+  const [delCrit, setDelCrit] = useState<Criterion | null>(null)
+
+  const removeUser = async () => {
+    if (!delUser) return
+    try {
+      await deleteUser.mutateAsync(delUser.id)
+      toast.success('Usuário removido.')
+    } catch {
+      toast.error('Erro ao remover.')
+    } finally {
+      setDelUser(null)
+    }
+  }
+
+  const removeCrit = async () => {
+    if (!delCrit) return
+    try {
+      await deleteCriterion.mutateAsync(delCrit.id)
+      toast.success('Critério removido.')
+    } catch {
+      toast.error('Erro ao remover.')
+    } finally {
+      setDelCrit(null)
+    }
+  }
+
+  return (
+    <div>
+      <PageHeader
+        title="Administração"
+        description="Gestão de usuários, papéis de acesso e critérios de avaliação."
+      />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="Usuários & papéis (RBAC)"
+            subtitle={`${users.length} usuários`}
+            action={
+              <Button size="sm" onClick={() => setUserModal({ open: true, initial: null })}>
+                <Plus size={16} /> Novo
+              </Button>
+            }
+          />
+          <CardBody className="p-0">
+            {loadingUsers ? (
+              <div className="p-5"><LoadingState /></div>
+            ) : (
+              <table className="w-full text-sm">
+                <tbody>
+                  {users.map((u) => (
+                    <tr key={u.id} className="border-b border-slate-50 last:border-0">
+                      <td className="px-5 py-3">
+                        <p className="font-medium text-slate-800">{u.name}</p>
+                        <p className="text-xs text-slate-400">{u.email}</p>
+                      </td>
+                      <td className="px-3 py-3"><Badge tone={roleTone[u.role]}>{ROLE_LABELS[u.role]}</Badge></td>
+                      <td className="px-3 py-3 text-right">
+                        <div className="flex justify-end gap-1">
+                          <IconBtn label="Editar" onClick={() => setUserModal({ open: true, initial: u })}><Pencil size={15} /></IconBtn>
+                          <IconBtn label="Remover" danger onClick={() => setDelUser(u)}><Trash2 size={15} /></IconBtn>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="Critérios de avaliação"
+            subtitle={`${criteria.length} critérios · 4 dimensões`}
+            action={
+              <Button size="sm" onClick={() => setCritModal({ open: true, initial: null })}>
+                <Plus size={16} /> Novo
+              </Button>
+            }
+          />
+          <CardBody className="p-0">
+            {loadingCriteria ? (
+              <div className="p-5"><LoadingState /></div>
+            ) : (
+              <table className="w-full text-sm">
+                <tbody>
+                  {criteria.map((c) => (
+                    <tr key={c.id} className="border-b border-slate-50 last:border-0">
+                      <td className="px-5 py-3">
+                        <p className="font-medium text-slate-800">{c.name}</p>
+                        <p className="text-xs text-slate-400">{DIMENSION_LABELS[c.dimension]}</p>
+                      </td>
+                      <td className="px-3 py-3">
+                        <Badge tone={c.direction === 'benefit' ? 'green' : 'amber'}>
+                          {c.direction === 'benefit' ? 'benefício' : 'custo'}
+                        </Badge>
+                      </td>
+                      <td className="px-3 py-3 text-right">
+                        <div className="flex justify-end gap-1">
+                          <IconBtn label="Editar" onClick={() => setCritModal({ open: true, initial: c })}><Pencil size={15} /></IconBtn>
+                          <IconBtn label="Remover" danger onClick={() => setDelCrit(c)}><Trash2 size={15} /></IconBtn>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </CardBody>
+        </Card>
+      </div>
+
+      <UserFormModal open={userModal.open} initial={userModal.initial} onClose={() => setUserModal({ open: false, initial: null })} />
+      <CriterionFormModal open={critModal.open} initial={critModal.initial} onClose={() => setCritModal({ open: false, initial: null })} />
+
+      <ConfirmDialog
+        open={!!delUser}
+        title="Remover usuário"
+        message={`Remover "${delUser?.name}"?`}
+        confirmLabel="Remover"
+        loading={deleteUser.isPending}
+        onConfirm={removeUser}
+        onClose={() => setDelUser(null)}
+      />
+      <ConfirmDialog
+        open={!!delCrit}
+        title="Remover critério"
+        message={`Remover "${delCrit?.name}"? Isso afeta o cálculo do ranking.`}
+        confirmLabel="Remover"
+        loading={deleteCriterion.isPending}
+        onConfirm={removeCrit}
+        onClose={() => setDelCrit(null)}
+      />
+    </div>
+  )
+}
