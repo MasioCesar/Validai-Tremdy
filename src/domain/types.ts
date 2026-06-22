@@ -72,18 +72,6 @@ export interface Evaluation {
   ranking: RankingResult[]
 }
 
-/** Resultado da calibração de pesos por Machine Learning. */
-export interface CalibrationResult {
-  criterionWeights: Record<string, number>
-  dimensionWeights: Record<Dimension, number>
-  metrics: { accuracy: number; auc: number | null; samples: number; trainedOn: number }
-  /** Pesos "verdade-oculta" do dataset sintético (para validação/demonstração). */
-  hiddenDimensionWeights?: Record<Dimension, number>
-  /** Erro médio entre pesos recuperados e a verdade-oculta. */
-  recoveryError?: number
-  error?: string
-}
-
 export const STAGE_LABELS: Record<ProjectStage, string> = {
   ideacao: 'Ideação',
   mvp: 'MVP',

@@ -62,19 +62,6 @@ class Evaluation(Base):
     outcome: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
 
 
-class HistoricalDecision(Base):
-    """Decisão passada simulada do comitê — base para a calibração por ML."""
-
-    __tablename__ = "historical_decisions"
-
-    id: Mapped[str] = mapped_column(String, primary_key=True)
-    # JSONB: notas por critério (criterionId -> valor).
-    scores: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
-    # Veredito do comitê: aprovado (1) ou reprovado (0).
-    approved: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    created_at: Mapped[date] = mapped_column(Date, nullable=False, server_default=func.current_date())
-
-
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 

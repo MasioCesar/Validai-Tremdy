@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CheckCircle2, AlertTriangle, Save, Download, FileText, BrainCircuit } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, Save, Download, FileText } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -8,11 +8,11 @@ import { Select } from '@/components/ui/Field'
 import { EmptyState } from '@/components/ui/StateBlock'
 import { RankingBar } from '@/components/charts/RankingBar'
 import { ahp, topsis, applyDimensionWeights } from '@/lib/mcdm'
-import { useCalibrate, useCriteria, useEvaluations, useProjects, useSaveEvaluation } from '@/hooks/useData'
+import { useCriteria, useEvaluations, useProjects, useSaveEvaluation } from '@/hooks/useData'
 import { exportRankingCsv, exportRankingPdf } from '@/lib/export'
 import { useSession } from '@/store/session'
 import { toast } from '@/store/toast'
-import type { CalibrationResult, Dimension } from '@/domain/types'
+import type { Dimension } from '@/domain/types'
 import { DIMENSIONS, DIMENSION_LABELS } from '@/domain/types'
 
 // Escala fundamental de Saaty (A em relação a B).
@@ -41,13 +41,7 @@ export function EvaluationPage() {
     () => Object.fromEntries(pairs.map(([i, j]) => [`${i}-${j}`, 1])),
   )
 
-  // Estado da calibração por ML.
-  const [ml, setMl] = useState<CalibrationResult | null>(null)
-  const [useMl, setUseMl] = useState(false)
-  const calibrateMut = useCalibrate()
-
-  // Pesos elicitados via AHP (a partir das comparações par-a-par).
-  const { weights, cr, consistent } = useMemo(() => {
+  const { weights, cr, consistent, ranking } = useMemo(() => {
     const n = DIMENSIONS.length
     const matrix = Array.from({ length: n }, () => Array<number>(n).fill(1))
     for (const [i, j] of pairs) {
@@ -58,42 +52,28 @@ export function EvaluationPage() {
     const result = ahp(matrix)
     const weightRecord = {} as Record<Dimension, number>
     DIMENSIONS.forEach((d, idx) => (weightRecord[d] = result.weights[idx] ?? 0))
-    return { weights: weightRecord, cr: result.consistencyRatio, consistent: result.consistent }
-  }, [comparisons])
 
-  // Pesos efetivos: AHP (humano) ou ML (histórico), conforme a escolha.
-  const effectiveWeights = useMl && ml ? (ml.dimensionWeights as Record<Dimension, number>) : weights
+    const weighted = applyDimensionWeights(criteria, weightRecord)
+    const rank = topsis(projects, weighted)
 
-  // Ranking recalculado via TOPSIS com os pesos efetivos.
-  const ranking = useMemo(() => {
-    const weighted = applyDimensionWeights(criteria, effectiveWeights)
-    return topsis(projects, weighted)
-  }, [effectiveWeights, criteria, projects])
+    return {
+      weights: weightRecord,
+      cr: result.consistencyRatio,
+      consistent: result.consistent,
+      ranking: rank,
+    }
+  }, [comparisons, criteria, projects])
 
   const user = useSession((s) => s.user)
   const saveEvaluation = useSaveEvaluation()
   const { data: history = [] } = useEvaluations()
-
-  const handleCalibrate = async () => {
-    try {
-      const result = await calibrateMut.mutateAsync()
-      if (result.error) {
-        toast.error(result.error)
-        return
-      }
-      setMl(result)
-      toast.success('Pesos calibrados a partir do histórico.')
-    } catch {
-      toast.error('Erro ao calibrar (o backend está rodando?).')
-    }
-  }
 
   const handleSave = async () => {
     try {
       await saveEvaluation.mutateAsync({
         evaluatorId: user?.id ?? 'anon',
         evaluatorName: user?.name ?? 'Anônimo',
-        dimensionWeights: effectiveWeights,
+        dimensionWeights: weights,
         consistencyRatio: cr,
         consistent,
         ranking,
@@ -210,72 +190,6 @@ export function EvaluationPage() {
           </Card>
         </div>
       </div>
-
-      <Card className="mt-6">
-        <CardHeader
-          title="Calibração por Machine Learning"
-          subtitle="Aprende os pesos a partir das decisões passadas (regressão logística)"
-          action={
-            <Button size="sm" onClick={handleCalibrate} disabled={calibrateMut.isPending}>
-              <BrainCircuit size={15} /> {calibrateMut.isPending ? 'Calibrando…' : 'Calibrar com histórico'}
-            </Button>
-          }
-        />
-        <CardBody>
-          {!ml ? (
-            <EmptyState label="Clique em 'Calibrar com histórico' para o ML inferir os pesos a partir das decisões passadas." />
-          ) : (
-            <>
-              <div className="mb-4 flex flex-wrap gap-2">
-                <Badge tone="brand">acurácia {(ml.metrics.accuracy * 100).toFixed(0)}%</Badge>
-                {ml.metrics.auc != null && <Badge tone="brand">AUC {ml.metrics.auc.toFixed(2)}</Badge>}
-                <Badge tone="slate">{ml.metrics.samples} decisões</Badge>
-                {ml.recoveryError != null && (
-                  <Badge tone="green">erro vs. verdade-oculta {(ml.recoveryError * 100).toFixed(1)}%</Badge>
-                )}
-              </div>
-
-              <p className="mb-3 text-xs text-slate-400">
-                Comparação dos pesos por dimensão — <span className="text-slate-500">AHP (humano)</span> vs{' '}
-                <span className="font-medium text-brand-700">ML (histórico)</span>.
-              </p>
-              <div className="space-y-3">
-                {DIMENSIONS.map((d) => (
-                  <div key={d}>
-                    <div className="mb-1 flex justify-between text-sm">
-                      <span className="text-slate-600">{DIMENSION_LABELS[d]}</span>
-                      <span className="text-slate-500">
-                        AHP {(weights[d] * 100).toFixed(0)}% ·{' '}
-                        <span className="font-semibold text-brand-700">ML {(ml.dimensionWeights[d] * 100).toFixed(0)}%</span>
-                      </span>
-                    </div>
-                    <div className="space-y-1">
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-slate-400" style={{ width: `${weights[d] * 100}%` }} />
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-brand-600" style={{ width: `${ml.dimensionWeights[d] * 100}%` }} />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Button onClick={() => setUseMl(true)} disabled={useMl}>
-                  Aplicar pesos do ML ao ranking
-                </Button>
-                <Button variant="ghost" onClick={() => setUseMl(false)} disabled={!useMl}>
-                  Voltar ao AHP
-                </Button>
-                <span className="text-xs text-slate-400">
-                  Ranking usando: <strong className="text-slate-600">{useMl ? 'ML (histórico)' : 'AHP (humano)'}</strong>
-                </span>
-              </div>
-            </>
-          )}
-        </CardBody>
-      </Card>
 
       <Card className="mt-6">
         <CardHeader
