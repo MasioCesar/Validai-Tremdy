@@ -124,3 +124,7 @@ export function useSaveEvaluation() {
     onSuccess: () => invalidate(['evaluations']),
   })
 }
+
+export function useCalibrate() {
+  return useMutation({ mutationFn: () => api.calibrate() })
+}
