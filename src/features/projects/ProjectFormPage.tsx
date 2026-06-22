@@ -1,5 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useForm } from 'react-hook-form'
+import type { Resolver } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Save } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -31,7 +34,36 @@ export function ProjectFormPage() {
   const createProject = useCreateProject()
   const updateProject = useUpdateProject()
 
+  // Schema dinâmico: cada critério valida a faixa 1..max conforme sua config.
+  const schema = useMemo(() => {
+    const scoresShape = Object.fromEntries(
+      criteria.map((c) => [
+        c.id,
+        z.coerce
+          .number({ message: 'Informe um número' })
+          .int('Use um número inteiro')
+          .min(1, 'Mínimo 1')
+          .max(c.max, `Máximo ${c.max}`),
+      ]),
+    )
+    return z.object({
+      name: z.string().trim().min(1, 'Obrigatório'),
+      description: z.string().optional(),
+      team: z.string().optional(),
+      sector: z.string().optional(),
+      stage: z.enum(['ideacao', 'mvp', 'tracao', 'escala']),
+      scores: z.object(scoresShape),
+    })
+  }, [criteria])
+
+  // zodResolver capturado por ref para acompanhar o schema dinâmico.
+  const schemaRef = useRef(schema)
+  schemaRef.current = schema
+  const resolver: Resolver<FormValues> = (values, ctx, opts) =>
+    (zodResolver(schemaRef.current) as Resolver<FormValues>)(values, ctx, opts)
+
   const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({
+    resolver,
     defaultValues: { stage: 'mvp', scores: {} },
   })
 
@@ -53,9 +85,9 @@ export function ProjectFormPage() {
     for (const c of criteria) scores[c.id] = Number(values.scores?.[c.id] ?? 5)
     const payload = {
       name: values.name,
-      description: values.description,
-      team: values.team,
-      sector: values.sector,
+      description: values.description ?? '',
+      team: values.team ?? '',
+      sector: values.sector ?? '',
       stage: values.stage,
       scores,
     }
@@ -91,7 +123,7 @@ export function ProjectFormPage() {
         description="Formulário dinâmico — os critérios são carregados da configuração do sistema."
       />
 
-      <form onSubmit={onSubmit} className="space-y-6">
+      <form onSubmit={onSubmit} noValidate className="space-y-6">
         <Card>
           <CardHeader title="Dados do negócio" />
           <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -139,24 +171,34 @@ export function ProjectFormPage() {
                     <Badge tone="brand">{DIMENSION_LABELS[dim]}</Badge>
                   </div>
                   <div className="space-y-3">
-                    {dimCriteria.map((c) => (
-                      <div key={c.id} className="flex items-center gap-3">
-                        <label className="flex-1 text-sm text-slate-700">
-                          {c.name}
-                          {c.direction === 'cost' && (
-                            <span className="ml-1 text-xs text-amber-600">(custo)</span>
-                          )}
-                        </label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={c.max}
-                          defaultValue={5}
-                          {...register(`scores.${c.id}`, { valueAsNumber: true })}
-                          className="w-20 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
-                        />
-                      </div>
-                    ))}
+                    {dimCriteria.map((c) => {
+                      const err = errors.scores?.[c.id]
+                      return (
+                        <div key={c.id} className="flex items-center gap-3">
+                          <label className="flex-1 text-sm text-slate-700">
+                            {c.name}
+                            {c.direction === 'cost' && (
+                              <span className="ml-1 text-xs text-amber-600">(custo)</span>
+                            )}
+                          </label>
+                          <div className="w-28 text-right">
+                            <input
+                              type="number"
+                              min={1}
+                              max={c.max}
+                              defaultValue={5}
+                              {...register(`scores.${c.id}`, { valueAsNumber: true })}
+                              className={`w-20 rounded-lg border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 ${
+                                err
+                                  ? 'border-red-400 focus:ring-red-200'
+                                  : 'border-slate-300 focus:border-brand-500 focus:ring-brand-200'
+                              }`}
+                            />
+                            {err && <p className="mt-1 text-xs text-red-500">{err.message}</p>}
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
               )

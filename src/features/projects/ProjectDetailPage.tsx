@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ErrorState, LoadingState } from '@/components/ui/StateBlock'
 import { useCriteria, useDeleteProject, useProject } from '@/hooks/useData'
+import { usePermissions } from '@/hooks/usePermissions'
 import { toast } from '@/store/toast'
 import { DIMENSIONS, DIMENSION_LABELS, STAGE_LABELS } from '@/domain/types'
 
@@ -17,6 +18,7 @@ export function ProjectDetailPage() {
   const { data: project, isLoading, isError } = useProject(id)
   const { data: criteria = [] } = useCriteria()
   const deleteProject = useDeleteProject()
+  const { canWriteProjects } = usePermissions()
   const [confirm, setConfirm] = useState(false)
 
   if (isLoading) return <LoadingState label="Carregando projeto…" />
@@ -45,14 +47,16 @@ export function ProjectDetailPage() {
         title={project.name}
         description={project.description}
         action={
-          <div className="flex gap-2">
-            <Link to={`/projetos/${project.id}/editar`}>
-              <Button variant="secondary"><Pencil size={16} /> Editar</Button>
-            </Link>
-            <Button variant="danger" onClick={() => setConfirm(true)}>
-              <Trash2 size={16} /> Excluir
-            </Button>
-          </div>
+          canWriteProjects ? (
+            <div className="flex gap-2">
+              <Link to={`/projetos/${project.id}/editar`}>
+                <Button variant="secondary"><Pencil size={16} /> Editar</Button>
+              </Link>
+              <Button variant="danger" onClick={() => setConfirm(true)}>
+                <Trash2 size={16} /> Excluir
+              </Button>
+            </div>
+          ) : undefined
         }
       />
 

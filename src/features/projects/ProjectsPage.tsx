@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateBlock'
 import { useDeleteProject, useProjects } from '@/hooks/useData'
+import { usePermissions } from '@/hooks/usePermissions'
 import { toast } from '@/store/toast'
 import type { Project } from '@/domain/types'
 import { STAGE_LABELS } from '@/domain/types'
@@ -16,6 +17,7 @@ export function ProjectsPage() {
   const navigate = useNavigate()
   const { data: projects = [], isLoading, isError } = useProjects()
   const deleteProject = useDeleteProject()
+  const { canWriteProjects } = usePermissions()
   const [target, setTarget] = useState<Project | null>(null)
 
   const handleDelete = async () => {
@@ -30,11 +32,11 @@ export function ProjectsPage() {
     }
   }
 
-  const newButton = (
+  const newButton = canWriteProjects ? (
     <Link to="/projetos/novo">
       <Button><Plus size={18} /> Novo projeto</Button>
     </Link>
-  )
+  ) : null
 
   return (
     <div>
@@ -73,12 +75,16 @@ export function ProjectsPage() {
                   <Button size="sm" variant="ghost" onClick={() => navigate(`/projetos/${p.id}`)}>
                     <Eye size={15} /> Ver
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => navigate(`/projetos/${p.id}/editar`)}>
-                    <Pencil size={15} /> Editar
-                  </Button>
-                  <Button size="sm" variant="ghost" className="ml-auto text-red-500 hover:bg-red-50" onClick={() => setTarget(p)}>
-                    <Trash2 size={15} />
-                  </Button>
+                  {canWriteProjects && (
+                    <>
+                      <Button size="sm" variant="ghost" onClick={() => navigate(`/projetos/${p.id}/editar`)}>
+                        <Pencil size={15} /> Editar
+                      </Button>
+                      <Button size="sm" variant="ghost" className="ml-auto text-red-500 hover:bg-red-50" onClick={() => setTarget(p)}>
+                        <Trash2 size={15} />
+                      </Button>
+                    </>
+                  )}
                 </div>
               </CardBody>
             </Card>
