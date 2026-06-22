@@ -60,9 +60,8 @@ memória + atraso simulado). Para usar a API real:
 
 Nenhum componente de tela precisa mudar.
 
-## Próximos passos (pós-MVP)
+## Próximos passos
 
 - Backend FastAPI (PyDecision/NumPy) + persistência (PostgreSQL + JSONB).
 - Calibração de pesos por **Machine Learning** (scikit-learn) a partir de
   decisões históricas.
-- Lógica **Fuzzy** para modelagem de incertezas.
