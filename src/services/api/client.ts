@@ -160,12 +160,53 @@ const mockApi: ValidaiApi = {
   },
 }
 
-// --- Implementação HTTP real (stub para evolução) -------------------------
-// const BASE = import.meta.env.VITE_API_URL ?? '/api'
-// const httpApi: ValidaiApi = { login: (email) => fetch(`${BASE}/auth/login`, ...) ... }
+// --- Implementação HTTP real (backend FastAPI) ----------------------------
+
+const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+
+async function http<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    headers: { 'Content-Type': 'application/json' },
+    ...init,
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status} em ${path}`)
+  if (res.status === 204) return undefined as T
+  return (await res.json()) as T
+}
+
+const httpApi: ValidaiApi = {
+  login: (email) => http<User>('/auth/login', { method: 'POST', body: JSON.stringify({ email }) }),
+
+  getUsers: () => http<User[]>('/users'),
+  createUser: (input) => http<User>('/users', { method: 'POST', body: JSON.stringify(input) }),
+  updateUser: (id, input) => http<User>(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),
+  deleteUser: (id) => http<void>(`/users/${id}`, { method: 'DELETE' }),
+
+  getCriteria: () => http<Criterion[]>('/criteria'),
+  createCriterion: (input) => http<Criterion>('/criteria', { method: 'POST', body: JSON.stringify(input) }),
+  updateCriterion: (id, input) => http<Criterion>(`/criteria/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),
+  deleteCriterion: (id) => http<void>(`/criteria/${id}`, { method: 'DELETE' }),
+
+  getProjects: () => http<Project[]>('/projects'),
+  async getProject(id) {
+    const res = await fetch(`${BASE}/projects/${id}`)
+    if (res.status === 404) return undefined
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return (await res.json()) as Project
+  },
+  createProject: (input) => http<Project>('/projects', { method: 'POST', body: JSON.stringify(input) }),
+  updateProject: (id, input) => http<Project>(`/projects/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),
+  deleteProject: (id) => http<void>(`/projects/${id}`, { method: 'DELETE' }),
+
+  getRanking: (weights) =>
+    http<RankingResult[]>('/ranking', { method: 'POST', body: JSON.stringify({ weights: weights ?? null }) }),
+
+  getEvaluations: () => http<Evaluation[]>('/evaluations'),
+  saveEvaluation: (input) => http<Evaluation>('/evaluations', { method: 'POST', body: JSON.stringify(input) }),
+}
 
 const useMock = import.meta.env.VITE_USE_MOCK !== 'false'
 
-export const api: ValidaiApi = mockApi
+export const api: ValidaiApi = useMock ? mockApi : httpApi
 
 export const dataSource = useMock ? 'mock' : 'http'
