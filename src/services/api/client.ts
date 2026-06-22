@@ -3,6 +3,7 @@
 // implemente `httpApi` (fetch/axios) e troque o flag VITE_USE_MOCK.
 
 import type {
+  CalibrationResult,
   Criterion,
   Dimension,
   Evaluation,
@@ -41,6 +42,8 @@ export interface ValidaiApi {
 
   getEvaluations(): Promise<Evaluation[]>
   saveEvaluation(input: Omit<Evaluation, 'id' | 'createdAt'>): Promise<Evaluation>
+
+  calibrate(): Promise<CalibrationResult>
 }
 
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms))
@@ -158,6 +161,18 @@ const mockApi: ValidaiApi = {
     evaluations = [evaluation, ...evaluations]
     return evaluation
   },
+
+  async calibrate() {
+    await delay()
+    // Mock: a calibração real por ML roda no backend. Aqui devolvemos os pesos
+    // default como sugestão, sinalizando que o ML exige o backend.
+    return {
+      criterionWeights: {},
+      dimensionWeights: defaultDimensionWeights,
+      metrics: { accuracy: 0, auc: null, samples: 0, trainedOn: 0 },
+      error: 'Calibração por ML disponível apenas com o backend (VITE_USE_MOCK=false).',
+    }
+  },
 }
 
 // --- Implementação HTTP real (backend FastAPI) ----------------------------
@@ -203,6 +218,8 @@ const httpApi: ValidaiApi = {
 
   getEvaluations: () => http<Evaluation[]>('/evaluations'),
   saveEvaluation: (input) => http<Evaluation>('/evaluations', { method: 'POST', body: JSON.stringify(input) }),
+
+  calibrate: () => http<CalibrationResult>('/ml/calibrate', { method: 'POST' }),
 }
 
 const useMock = import.meta.env.VITE_USE_MOCK !== 'false'

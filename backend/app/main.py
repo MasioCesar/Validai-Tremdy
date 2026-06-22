@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.routers import auth, criteria, evaluations, projects, ranking, users
+from app.routers import auth, criteria, evaluations, ml, projects, ranking, users
 
 app = FastAPI(title="Validaí API", version="0.1.0")
 
@@ -26,3 +26,4 @@ app.include_router(criteria.router)
 app.include_router(projects.router)
 app.include_router(ranking.router)
 app.include_router(evaluations.router)
+app.include_router(ml.router)
