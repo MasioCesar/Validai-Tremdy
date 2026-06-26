@@ -6,11 +6,6 @@ Rodar:  python -m app.seed
 
 from datetime import date
 
-from sqlalchemy import delete
-
-from app.db.base import SessionLocal
-from app.db.models import AuditLog, Criterion, Evaluation, Project, User
-
 USERS = [
     {"id": "u1", "name": "Ana Lima", "email": "ana@tremdy.com", "role": "admin"},
     {"id": "u2", "name": "Bruno Souza", "email": "bruno@gedai.ufal.br", "role": "avaliador"},
@@ -45,6 +40,11 @@ PROJECTS = [
 
 
 def run() -> None:
+    from sqlalchemy import delete
+
+    from app.db.base import SessionLocal
+    from app.db.models import AuditLog, Criterion, Evaluation, Project, User
+
     db = SessionLocal()
     try:
         db.execute(delete(Evaluation))
