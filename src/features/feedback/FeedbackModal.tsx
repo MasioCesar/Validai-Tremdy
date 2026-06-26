@@ -78,7 +78,7 @@ export function FeedbackModal({
                 type="button"
                 onClick={() => setRating(value)}
                 className={cn(
-                  'h-10 rounded-lg border text-sm font-semibold transition-colors',
+                  'h-10 rounded-lg border text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300',
                   rating === value
                     ? 'border-brand-600 bg-brand-600 text-white'
                     : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',

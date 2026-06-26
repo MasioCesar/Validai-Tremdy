@@ -3,6 +3,7 @@ import { Trophy, FolderKanban, ListChecks, Sparkles, Download, FileText } from '
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateBlock'
 import { RankingBar } from '@/components/charts/RankingBar'
 import { RadarDimensions } from '@/components/charts/RadarDimensions'
 import { useProjects, useCriteria, useRanking } from '@/hooks/useData'
@@ -38,11 +39,13 @@ function Stat({
 }
 
 export function DashboardPage() {
-  const { data: projects = [] } = useProjects()
-  const { data: criteria = [] } = useCriteria()
-  const { data: ranking = [], isLoading } = useRanking()
+  const { data: projects = [], isLoading: loadingProjects, isError: projectsError } = useProjects()
+  const { data: criteria = [], isLoading: loadingCriteria, isError: criteriaError } = useCriteria()
+  const { data: ranking = [], isLoading: loadingRanking, isError: rankingError } = useRanking()
   const [selected, setSelected] = useState(0)
 
+  const isLoading = loadingProjects || loadingCriteria || loadingRanking
+  const isError = projectsError || criteriaError || rankingError
   const top = ranking[0]
   const current = ranking[selected]
 
@@ -73,7 +76,11 @@ export function DashboardPage() {
           />
           <CardBody>
             {isLoading ? (
-              <p className="py-12 text-center text-sm text-slate-400">Calculando…</p>
+              <LoadingState label="Calculando ranking..." />
+            ) : isError ? (
+              <ErrorState label="Não foi possível carregar o ranking." />
+            ) : ranking.length === 0 ? (
+              <EmptyState label="Nenhum projeto disponível para ranquear." />
             ) : (
               <RankingBar results={ranking} />
             )}
@@ -83,7 +90,11 @@ export function DashboardPage() {
         <Card>
           <CardHeader title="Perfil por dimensão" subtitle={current?.projectName ?? '—'} />
           <CardBody>
-            {current ? (
+            {isLoading ? (
+              <LoadingState label="Carregando perfil..." />
+            ) : isError ? (
+              <ErrorState label="Não foi possível carregar o perfil por dimensão." />
+            ) : current ? (
               <>
                 <RadarDimensions result={current} />
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -92,7 +103,7 @@ export function DashboardPage() {
                       key={r.projectId}
                       onClick={() => setSelected(i)}
                       className={
-                        'rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ' +
+                        'rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 ' +
                         (i === selected
                           ? 'border-brand-300 bg-brand-50 text-brand-700'
                           : 'border-slate-200 text-slate-500 hover:bg-slate-50')
@@ -104,7 +115,7 @@ export function DashboardPage() {
                 </div>
               </>
             ) : (
-              <p className="py-12 text-center text-sm text-slate-400">Sem dados.</p>
+              <EmptyState label="Sem dados para o perfil por dimensão." />
             )}
           </CardBody>
         </Card>
@@ -142,6 +153,13 @@ export function DashboardPage() {
           }
         />
         <CardBody>
+          {isLoading ? (
+            <LoadingState label="Carregando trilha..." />
+          ) : isError ? (
+            <ErrorState label="Não foi possível carregar a trilha de auditoria." />
+          ) : ranking.length === 0 ? (
+            <EmptyState label="A trilha será exibida quando houver ranking calculado." />
+          ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -173,6 +191,7 @@ export function DashboardPage() {
               </tbody>
             </table>
           </div>
+          )}
         </CardBody>
       </Card>
     </div>

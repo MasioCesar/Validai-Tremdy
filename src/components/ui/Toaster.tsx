@@ -11,7 +11,7 @@ const config: Record<ToastTone, { icon: typeof Info; cls: string }> = {
 export function Toaster() {
   const { toasts, dismiss } = useToast()
   return (
-    <div className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-80 flex-col gap-2">
+    <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 sm:left-auto sm:right-5 sm:w-80">
       {toasts.map((t) => {
         const { icon: Icon, cls } = config[t.tone]
         return (

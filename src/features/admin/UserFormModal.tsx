@@ -61,10 +61,10 @@ export function UserFormModal({
     >
       <div className="space-y-4">
         <Field label="Nome">
-          <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" />
         </Field>
         <Field label="E-mail">
-          <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" />
         </Field>
         <Field label="Papel">
           <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>

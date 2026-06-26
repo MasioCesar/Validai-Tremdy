@@ -6,7 +6,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { ErrorState, LoadingState } from '@/components/ui/StateBlock'
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateBlock'
 import { useCriteria, useDeleteProject, useProject } from '@/hooks/useData'
 import { usePermissions } from '@/hooks/usePermissions'
 import { toast } from '@/store/toast'
@@ -16,7 +16,7 @@ export function ProjectDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { data: project, isLoading, isError } = useProject(id)
-  const { data: criteria = [] } = useCriteria()
+  const { data: criteria = [], isLoading: loadingCriteria, isError: criteriaError } = useCriteria()
   const deleteProject = useDeleteProject()
   const { canWriteProjects } = usePermissions()
   const [confirm, setConfirm] = useState(false)
@@ -38,7 +38,7 @@ export function ProjectDetailPage() {
     <div className="mx-auto max-w-3xl">
       <button
         onClick={() => navigate('/projetos')}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+        className="mb-4 inline-flex items-center gap-1 rounded text-sm text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
       >
         <ArrowLeft size={16} /> Voltar
       </button>
@@ -48,7 +48,7 @@ export function ProjectDetailPage() {
         description={project.description}
         action={
           canWriteProjects ? (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Link to={`/projetos/${project.id}/editar`}>
                 <Button variant="secondary"><Pencil size={16} /> Editar</Button>
               </Link>
@@ -61,7 +61,7 @@ export function ProjectDetailPage() {
       />
 
       <Card className="mb-6">
-        <CardBody className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+        <CardBody className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-4">
           <div>
             <p className="text-slate-400">Setor</p>
             <p className="font-medium text-slate-800">{project.sector || '—'}</p>
@@ -70,7 +70,7 @@ export function ProjectDetailPage() {
             <p className="text-slate-400">Estágio</p>
             <Badge tone="brand">{STAGE_LABELS[project.stage]}</Badge>
           </div>
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <p className="text-slate-400">Equipe</p>
             <p className="font-medium text-slate-800">{project.team || '—'}</p>
           </div>
@@ -80,7 +80,13 @@ export function ProjectDetailPage() {
       <Card>
         <CardHeader title="Notas por critério" subtitle="Valores que alimentam o motor TOPSIS" />
         <CardBody className="space-y-5">
-          {DIMENSIONS.map((dim) => {
+          {loadingCriteria ? (
+            <LoadingState label="Carregando critérios..." />
+          ) : criteriaError ? (
+            <ErrorState label="Não foi possível carregar os critérios." />
+          ) : criteria.length === 0 ? (
+            <EmptyState label="Nenhum critério cadastrado para este projeto." />
+          ) : DIMENSIONS.map((dim) => {
             const dimCriteria = criteria.filter((c) => c.dimension === dim)
             if (dimCriteria.length === 0) return null
             return (
@@ -90,9 +96,9 @@ export function ProjectDetailPage() {
                   {dimCriteria.map((c) => {
                     const value = project.scores[c.id] ?? 0
                     return (
-                      <div key={c.id} className="flex items-center gap-3">
+                      <div key={c.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                         <span className="flex-1 text-sm text-slate-600">{c.name}</span>
-                        <div className="h-2 w-32 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 sm:w-32">
                           <div
                             className="h-full rounded-full bg-brand-500"
                             style={{ width: `${(value / c.max) * 100}%` }}

@@ -6,7 +6,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { LoadingState } from '@/components/ui/StateBlock'
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateBlock'
 import { UserFormModal } from '@/features/admin/UserFormModal'
 import { CriterionFormModal } from '@/features/admin/CriterionFormModal'
 import {
@@ -31,7 +31,7 @@ function IconBtn({ onClick, danger, label, children }: { onClick: () => void; da
     <button
       onClick={onClick}
       aria-label={label}
-      className={`rounded-md p-1.5 transition-colors ${danger ? 'text-slate-400 hover:bg-red-50 hover:text-red-500' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'}`}
+      className={`rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 ${danger ? 'text-slate-400 hover:bg-red-50 hover:text-red-500' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'}`}
     >
       {children}
     </button>
@@ -39,9 +39,9 @@ function IconBtn({ onClick, danger, label, children }: { onClick: () => void; da
 }
 
 export function AdminPage() {
-  const { data: users = [], isLoading: loadingUsers } = useUsers()
-  const { data: criteria = [], isLoading: loadingCriteria } = useCriteria()
-  const { data: feedback = [], isLoading: loadingFeedback } = useUsabilityFeedback()
+  const { data: users = [], isLoading: loadingUsers, isError: usersError } = useUsers()
+  const { data: criteria = [], isLoading: loadingCriteria, isError: criteriaError } = useCriteria()
+  const { data: feedback = [], isLoading: loadingFeedback, isError: feedbackError } = useUsabilityFeedback()
   const deleteUser = useDeleteUser()
   const deleteCriterion = useDeleteCriterion()
 
@@ -95,6 +95,10 @@ export function AdminPage() {
           <CardBody className="p-0">
             {loadingUsers ? (
               <div className="p-5"><LoadingState /></div>
+            ) : usersError ? (
+              <div className="p-5"><ErrorState label="Não foi possível carregar os usuários." /></div>
+            ) : users.length === 0 ? (
+              <div className="p-5"><EmptyState label="Nenhum usuário cadastrado." /></div>
             ) : (
               <table className="w-full text-sm">
                 <tbody>
@@ -132,6 +136,10 @@ export function AdminPage() {
           <CardBody className="p-0">
             {loadingCriteria ? (
               <div className="p-5"><LoadingState /></div>
+            ) : criteriaError ? (
+              <div className="p-5"><ErrorState label="Não foi possível carregar os critérios." /></div>
+            ) : criteria.length === 0 ? (
+              <div className="p-5"><EmptyState label="Nenhum critério cadastrado." /></div>
             ) : (
               <table className="w-full text-sm">
                 <tbody>
@@ -167,11 +175,13 @@ export function AdminPage() {
           subtitle={`${feedback.length} registros dos testes com usuários`}
           action={<MessageSquare size={18} className="text-slate-400" />}
         />
-        <CardBody className={feedback.length === 0 ? '' : 'p-0'}>
+        <CardBody className={feedback.length === 0 || loadingFeedback || feedbackError ? '' : 'p-0'}>
           {loadingFeedback ? (
             <LoadingState />
+          ) : feedbackError ? (
+            <ErrorState label="Não foi possível carregar os feedbacks." />
           ) : feedback.length === 0 ? (
-            <p className="text-sm text-slate-400">Nenhum feedback registrado ainda.</p>
+            <EmptyState label="Nenhum feedback registrado ainda." />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[42rem] text-sm">
