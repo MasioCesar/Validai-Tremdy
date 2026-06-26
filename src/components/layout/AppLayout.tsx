@@ -1,16 +1,20 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   FolderKanban,
   SlidersHorizontal,
   Settings,
   LogOut,
+  MessageSquare,
 } from 'lucide-react'
 import type { Role } from '@/domain/types'
 import { ROLE_LABELS } from '@/domain/types'
 import { useSession } from '@/store/session'
 import { dataSource } from '@/services/api/client'
 import { cn } from '@/lib/cn'
+import { Button } from '@/components/ui/Button'
+import { FeedbackModal } from '@/features/feedback/FeedbackModal'
 
 interface NavItem {
   to: string
@@ -29,6 +33,8 @@ const NAV: NavItem[] = [
 export function AppLayout() {
   const { user, logout } = useSession()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
 
   const handleLogout = () => {
     logout()
@@ -83,6 +89,9 @@ export function AppLayout() {
             Sistema de Suporte à Decisão para seleção de negócios inovadores
           </h1>
           <div className="flex items-center gap-4">
+            <Button size="sm" variant="secondary" onClick={() => setFeedbackOpen(true)}>
+              <MessageSquare size={15} /> Avaliar tela
+            </Button>
             {user && (
               <div className="text-right">
                 <p className="text-sm font-medium text-slate-800">{user.name}</p>
@@ -106,6 +115,11 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+      <FeedbackModal
+        open={feedbackOpen}
+        page={location.pathname}
+        onClose={() => setFeedbackOpen(false)}
+      />
     </div>
   )
 }

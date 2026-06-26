@@ -9,6 +9,7 @@ import type {
   Evaluation,
   Project,
   RankingResult,
+  UsabilityFeedback,
   User,
 } from '@/domain/types'
 import { topsis, applyDimensionWeights } from '@/lib/mcdm'
@@ -43,6 +44,9 @@ export interface ValidaiApi {
   getEvaluations(): Promise<Evaluation[]>
   saveEvaluation(input: Omit<Evaluation, 'id' | 'createdAt'>): Promise<Evaluation>
 
+  getUsabilityFeedback(): Promise<UsabilityFeedback[]>
+  saveUsabilityFeedback(input: Omit<UsabilityFeedback, 'id' | 'createdAt'>): Promise<UsabilityFeedback>
+
   calibrate(): Promise<CalibrationResult>
 }
 
@@ -55,6 +59,7 @@ let projects = [...mockProjects]
 let criteria = [...mockCriteria]
 let users = [...mockUsers]
 let evaluations: Evaluation[] = []
+let usabilityFeedback: UsabilityFeedback[] = []
 
 function notFound(entity: string): never {
   throw new Error(`${entity} não encontrado`)
@@ -162,6 +167,21 @@ const mockApi: ValidaiApi = {
     return evaluation
   },
 
+  async getUsabilityFeedback() {
+    await delay()
+    return [...usabilityFeedback]
+  },
+  async saveUsabilityFeedback(input) {
+    await delay()
+    const feedback: UsabilityFeedback = {
+      ...input,
+      id: uid('f'),
+      createdAt: new Date().toISOString().slice(0, 19).replace('T', ' '),
+    }
+    usabilityFeedback = [feedback, ...usabilityFeedback]
+    return feedback
+  },
+
   async calibrate() {
     await delay()
     // Mock: a calibração real por ML roda no backend. Aqui devolvemos os pesos
@@ -218,6 +238,10 @@ const httpApi: ValidaiApi = {
 
   getEvaluations: () => http<Evaluation[]>('/evaluations'),
   saveEvaluation: (input) => http<Evaluation>('/evaluations', { method: 'POST', body: JSON.stringify(input) }),
+
+  getUsabilityFeedback: () => http<UsabilityFeedback[]>('/usability-feedback'),
+  saveUsabilityFeedback: (input) =>
+    http<UsabilityFeedback>('/usability-feedback', { method: 'POST', body: JSON.stringify(input) }),
 
   calibrate: () => http<CalibrationResult>('/ml/calibrate', { method: 'POST' }),
 }

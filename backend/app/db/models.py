@@ -62,6 +62,18 @@ class Evaluation(Base):
     outcome: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
 
 
+class UsabilityFeedback(Base):
+    __tablename__ = "usability_feedback"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    user_id: Mapped[str] = mapped_column(String, nullable=False, default="anon")
+    user_name: Mapped[str] = mapped_column(String, nullable=False, default="Anônimo")
+    page: Mapped[str] = mapped_column(String, nullable=False)
+    rating: Mapped[int] = mapped_column(Integer, nullable=False)
+    comment: Mapped[str] = mapped_column(String, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class HistoricalDecision(Base):
     """Decisão passada simulada do comitê — base para a calibração por ML."""
 

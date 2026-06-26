@@ -121,3 +121,23 @@ class EvaluationOut(Camel):
     consistency_ratio: float
     consistent: bool
     ranking: list[dict]
+
+
+# --- Usability feedback ----------------------------------------------------
+
+class UsabilityFeedbackCreate(Camel):
+    user_id: str = "anon"
+    user_name: str = "Anônimo"
+    page: str
+    rating: int
+    comment: str
+
+
+class UsabilityFeedbackOut(Camel):
+    id: str
+    user_id: str
+    user_name: str
+    page: str
+    rating: int
+    comment: str
+    created_at: datetime
