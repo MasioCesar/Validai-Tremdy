@@ -150,39 +150,115 @@ Validai-Tremdy/
 
 ---
 
-## 7. Como rodar
+## 7. Guia de Configuração e Execução via Docker — Validai Tremdy
 
-### Frontend (sozinho, com dados mockados)
-```bash
-npm install
-npm run dev          # http://localhost:5173
-```
-Na tela de login use o **acesso rápido** (Administrador / Avaliador / Gestor).
-
-### Backend (FastAPI + Neon)
-```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-
-# configure o .env com a connection string do Neon:
-#   DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
-
-.venv\Scripts\python -m alembic upgrade head      # cria o schema
-.venv\Scripts\python -m app.seed                  # dados base
-.venv\Scripts\python -m app.ml.synthetic          # histórico p/ o ML
-.venv\Scripts\python -m uvicorn app.main:app --port 8000
-```
-
-### Frontend conectado ao backend
-Crie um `.env` na raiz:
-```
-VITE_USE_MOCK=false
-VITE_API_URL=http://localhost:8000
-```
-e rode `npm run dev`. O rodapé da barra lateral passa a indicar **"Fonte de dados: API"**.
+Este documento orienta sobre como configurar as variáveis de ambiente e executar o ecossistema do **Validai Tremdy** utilizando o **Docker**, garantindo que todo o ambiente (Frontend, Backend e Banco de Dados) suba de forma automatizada e isolada.
 
 ---
+
+### 🛠️ Pré-requisitos
+
+Antes de começar, você precisará instalar as seguintes ferramentas:
+
+1. **Docker Desktop**: [Download para Windows/Mac/Linux](https://www.docker.com/products/docker-desktop/)
+   - *Atenção (Windows):* Durante a instalação, certifique-se de manter marcada a opção de ativar o **WSL 2** (Windows Subsystem for Linux), pois o Docker depende dele para rodar.
+2. **Git** (Opcional): [Download aqui](https://git-scm.com/downloads) — necessário apenas se quiser clonar o projeto via terminal.
+
+---
+
+### 📦 Como Baixar o Projeto para a Máquina
+
+Escolha uma das opções abaixo para obter os arquivos do projeto:
+
+#### Opção A: Via Git Clone (Recomendado)
+Se você tem o Git instalado, abra o terminal na pasta onde deseja salvar o projeto e execute:
+```bash
+git clone https://github.com/MasioCesar/Validai-Tremdy.git
+cd Validai-Tremdy
+```
+
+#### Opção B: Via Download do ZIP
+1. No topo desta página do GitHub, clique no botão verde **"<> Code"**.
+2. Clique em **"Download ZIP"**.
+3. Extraia o arquivo `.zip` na sua máquina.
+4. Abra o terminal do seu sistema operacional (ou VS Code) direto dentro da pasta extraída.
+
+### 1. Configurando o arquivo `.env`
+
+O projeto utiliza um arquivo `.env` na raiz para centralizar todas as configurações do Frontend, Backend e Banco de Dados dentro do Docker.
+
+Para configurar o seu ambiente local, faça uma cópia do arquivo `.env.example` e renomeie-o para `.env`. Em seguida, defina os valores conforme o modelo abaixo para rodar tudo localmente:
+
+```env
+PORT_FRONT=3000
+PORT_BACK=8000
+DB_USER=postgres
+PASSWORD=postgres
+DB_NAME=tremdy_local
+DATABASE_URL=postgresql://postgres:postgres@db:5432/tremdy_local
+VITE_API_URL=http://localhost:8000
+VITE_USE_MOCK=false
+```
+
+#### O que significa cada variável:
+
+* **`PORT_FRONT`**: A porta da sua máquina onde o Frontend React (Vite) ficará acessível (ex: `3000`).
+* **`PORT_BACK`**: A porta da sua máquina onde a API FastAPI ficará acessível (ex: `8000`).
+* **`DB_USER`**: O usuário administrador do PostgreSQL que o Docker vai criar localmente (ex: `postgres`).
+* **`PASSWORD`**: A senha do banco de dados local (ex: `postgres`).
+* **`DB_NAME`**: O nome do banco de dados que será criado automaticamente (ex: `tremdy_local`).
+* **`DATABASE_URL`**: A string de conexão utilizada pelo FastAPI. Repare que o host aponta para **`db`**, que é o nome do serviço do banco de dados configurado no seu `docker-compose.local.yml`.
+* **`VITE_API_URL`**: O endereço que o Frontend usará para fazer as requisições para o Backend (ex: `http://localhost:8000`).
+* **`VITE_USE_MOCK`**: Define o comportamento do Frontend. Quando definido como **`false`**, a interface React para de usar dados simulados estáticos e passa a consumir a API real do FastAPI.
+
+*Nota: O arquivo deve se chamar exatamente `.env` na raiz do projeto (o ponto no início é obrigatório e ele não deve conter extensões como `.txt`).*
+
+---
+
+### 🚀 2. Como Rodar a Aplicação
+
+Certifique-se de estar com o **Docker Desktop** ativo na sua máquina antes de executar o comando abaixo no terminal da raiz do projeto.
+
+#### Executando o Ambiente Local
+Este comando sobe o Frontend, o Backend e cria um **container local isolado do PostgreSQL**. Toda a persistência e inteligência da aplicação rodarão diretamente na sua máquina, sem qualquer dependência externa ou de internet.
+
+```bash
+docker-compose up --build -d
+```
+
+---
+
+### 🌐 3. Endereços de Acesso
+
+Após a inicialização bem-sucedida dos containers, os serviços estarão disponíveis em:
+
+* **Frontend (React/Vite):** [http://localhost:3000](http://localhost:3000)
+* **Backend API (FastAPI):** [http://localhost:8000](http://localhost:8000)
+* **Documentação da API (Swagger UI):** [http://localhost:8000/docs](http://localhost:8000/docs)
+
+---
+
+### 🛑 4. Comandos Úteis de Gerenciamento
+
+**Parar os containers do ambiente local:**
+```bash
+docker-compose -f down
+```
+
+**Parar os containers e apagar o banco de dados local (Limpa todos os dados salvos):**
+```bash
+docker-compose -f down -v
+```
+
+**Acompanhar os logs em tempo real (exemplo do backend):**
+```bash
+docker-compose logs -f backend
+```
+
+**Forçar a reconstrução das imagens limpas do zero:**
+```bash
+docker-compose -f build --no-cache
+```
 
 ## 8. Processo e metodologia
 
