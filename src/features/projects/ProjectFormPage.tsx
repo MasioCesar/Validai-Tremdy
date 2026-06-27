@@ -10,7 +10,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { Badge } from '@/components/ui/Badge'
-import { LoadingState } from '@/components/ui/StateBlock'
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateBlock'
 import { useCreateProject, useCriteria, useProject, useUpdateProject } from '@/hooks/useData'
 import { toast } from '@/store/toast'
 import type { ProjectStage } from '@/domain/types'
@@ -29,7 +29,7 @@ export function ProjectFormPage() {
   const { id } = useParams()
   const isEdit = !!id
   const navigate = useNavigate()
-  const { data: criteria = [] } = useCriteria()
+  const { data: criteria = [], isLoading: loadingCriteria, isError: criteriaError } = useCriteria()
   const { data: project, isLoading } = useProject(id)
   const createProject = useCreateProject()
   const updateProject = useUpdateProject()
@@ -113,7 +113,7 @@ export function ProjectFormPage() {
     <div className="mx-auto max-w-3xl">
       <button
         onClick={() => navigate(-1)}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+        className="mb-4 inline-flex items-center gap-1 rounded text-sm text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
       >
         <ArrowLeft size={16} /> Voltar
       </button>
@@ -162,7 +162,13 @@ export function ProjectFormPage() {
             subtitle="Escala 1 a 9. Estes valores alimentam o motor TOPSIS."
           />
           <CardBody className="space-y-5">
-            {DIMENSIONS.map((dim) => {
+            {loadingCriteria ? (
+              <LoadingState label="Carregando critérios..." />
+            ) : criteriaError ? (
+              <ErrorState label="Não foi possível carregar os critérios." />
+            ) : criteria.length === 0 ? (
+              <EmptyState label="Nenhum critério cadastrado para avaliar." />
+            ) : DIMENSIONS.map((dim) => {
               const dimCriteria = criteria.filter((c) => c.dimension === dim)
               if (dimCriteria.length === 0) return null
               return (
@@ -174,21 +180,21 @@ export function ProjectFormPage() {
                     {dimCriteria.map((c) => {
                       const err = errors.scores?.[c.id]
                       return (
-                        <div key={c.id} className="flex items-center gap-3">
+                        <div key={c.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                           <label className="flex-1 text-sm text-slate-700">
                             {c.name}
                             {c.direction === 'cost' && (
                               <span className="ml-1 text-xs text-amber-600">(custo)</span>
                             )}
                           </label>
-                          <div className="w-28 text-right">
+                          <div className="w-full sm:w-28 sm:text-right">
                             <input
                               type="number"
                               min={1}
                               max={c.max}
                               defaultValue={5}
                               {...register(`scores.${c.id}`, { valueAsNumber: true })}
-                              className={`w-20 rounded-lg border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 ${
+                              className={`w-full rounded-lg border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 sm:w-20 ${
                                 err
                                   ? 'border-red-400 focus:ring-red-200'
                                   : 'border-slate-300 focus:border-brand-500 focus:ring-brand-200'
@@ -206,7 +212,7 @@ export function ProjectFormPage() {
           </CardBody>
         </Card>
 
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button type="button" variant="ghost" onClick={() => navigate('/projetos')}>
             Cancelar
           </Button>

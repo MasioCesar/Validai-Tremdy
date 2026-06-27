@@ -47,6 +47,7 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="voce@instituicao.br"
+                autoComplete="email"
               />
             </Field>
             <Button type="submit" className="w-full" disabled={loading}>
@@ -59,13 +60,13 @@ export function LoginPage() {
             <p className="mb-2 text-center text-xs font-medium uppercase tracking-wide text-slate-400">
               Acesso rápido (demo)
             </p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {mockUsers.map((u) => (
                 <button
                   key={u.id}
                   onClick={() => signIn(u.email)}
                   disabled={loading}
-                  className="rounded-lg border border-slate-200 px-2 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                  className="rounded-lg border border-slate-200 px-2 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
                 >
                   {ROLE_LABELS[u.role]}
                 </button>

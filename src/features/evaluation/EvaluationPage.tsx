@@ -5,7 +5,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Field'
-import { EmptyState } from '@/components/ui/StateBlock'
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StateBlock'
 import { RankingBar } from '@/components/charts/RankingBar'
 import { ahp, topsis, applyDimensionWeights } from '@/lib/mcdm'
 import { useCalibrate, useCriteria, useEvaluations, useProjects, useSaveEvaluation } from '@/hooks/useData'
@@ -33,8 +33,8 @@ for (let i = 0; i < DIMENSIONS.length; i++)
   for (let j = i + 1; j < DIMENSIONS.length; j++) pairs.push([i, j])
 
 export function EvaluationPage() {
-  const { data: criteria = [] } = useCriteria()
-  const { data: projects = [] } = useProjects()
+  const { data: criteria = [], isLoading: loadingCriteria, isError: criteriaError } = useCriteria()
+  const { data: projects = [], isLoading: loadingProjects, isError: projectsError } = useProjects()
 
   // Comparações A>B armazenadas por "i-j".
   const [comparisons, setComparisons] = useState<Record<string, number>>(
@@ -72,7 +72,9 @@ export function EvaluationPage() {
 
   const user = useSession((s) => s.user)
   const saveEvaluation = useSaveEvaluation()
-  const { data: history = [] } = useEvaluations()
+  const { data: history = [], isLoading: loadingHistory, isError: historyError } = useEvaluations()
+  const isLoadingBase = loadingCriteria || loadingProjects
+  const hasBaseError = criteriaError || projectsError
 
   const handleCalibrate = async () => {
     try {
@@ -191,7 +193,7 @@ export function EvaluationPage() {
               title="Ranking resultante"
               subtitle="Recalculado via TOPSIS"
               action={
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button size="sm" variant="secondary" onClick={() => { exportRankingCsv(ranking); toast.success('CSV exportado.') }}>
                     <Download size={15} /> CSV
                   </Button>
@@ -205,7 +207,15 @@ export function EvaluationPage() {
               }
             />
             <CardBody>
-              <RankingBar results={ranking} />
+              {isLoadingBase ? (
+                <LoadingState label="Calculando ranking..." />
+              ) : hasBaseError ? (
+                <ErrorState label="Não foi possível carregar projetos ou critérios." />
+              ) : ranking.length === 0 ? (
+                <EmptyState label="Cadastre projetos e critérios para visualizar o ranking." />
+              ) : (
+                <RankingBar results={ranking} />
+              )}
             </CardBody>
           </Card>
         </div>
@@ -282,8 +292,12 @@ export function EvaluationPage() {
           title="Histórico de avaliações"
           subtitle="Rodadas salvas — base de auditoria e futura calibração por ML"
         />
-        <CardBody className={history.length === 0 ? '' : 'p-0'}>
-          {history.length === 0 ? (
+        <CardBody className={history.length === 0 || loadingHistory || historyError ? '' : 'p-0'}>
+          {loadingHistory ? (
+            <LoadingState label="Carregando histórico..." />
+          ) : historyError ? (
+            <ErrorState label="Não foi possível carregar o histórico de avaliações." />
+          ) : history.length === 0 ? (
             <EmptyState label="Nenhuma avaliação salva ainda. Ajuste os pesos e clique em Salvar." />
           ) : (
             <div className="overflow-x-auto">

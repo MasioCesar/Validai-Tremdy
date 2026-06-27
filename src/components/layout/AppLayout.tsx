@@ -44,17 +44,17 @@ export function AppLayout() {
   const items = NAV.filter((n) => (user ? n.roles.includes(user.role) : false))
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white">
-        <div className="flex items-center gap-3 px-5 py-5">
+    <div className="flex min-h-screen flex-col lg:flex-row">
+      <aside className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-64 lg:border-b-0 lg:border-r">
+        <div className="flex items-center gap-3 px-4 py-4 sm:px-5 lg:py-5">
           <img src="/logo.svg" alt="Tremdy" className="h-9 w-9 rounded-full" />
-          <div>
+          <div className="min-w-0">
             <p className="text-lg font-bold leading-none text-slate-900">Validaí</p>
             <p className="text-xs text-slate-400">Tremdy · GEDAI/UFAL</p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-2">
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:space-y-1 lg:overflow-visible lg:py-2" aria-label="Navegação principal">
           {items.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -62,7 +62,7 @@ export function AppLayout() {
               end={to === '/'}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300',
                   isActive
                     ? 'bg-brand-50 text-brand-700'
                     : 'text-slate-600 hover:bg-slate-100',
@@ -84,16 +84,16 @@ export function AppLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col bg-[#f6f8fd]">
-        <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6">
+        <header className="flex flex-col gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <h1 className="text-sm font-medium text-slate-500">
             Sistema de Suporte à Decisão para seleção de negócios inovadores
           </h1>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:justify-end">
             <Button size="sm" variant="secondary" onClick={() => setFeedbackOpen(true)}>
               <MessageSquare size={15} /> Avaliar tela
             </Button>
             {user && (
-              <div className="text-right">
+              <div className="text-left sm:text-right">
                 <p className="text-sm font-medium text-slate-800">{user.name}</p>
                 <p className="text-xs text-brand-600">{ROLE_LABELS[user.role]}</p>
               </div>
@@ -103,7 +103,7 @@ export function AppLayout() {
             </div>
             <button
               onClick={handleLogout}
-              className="text-slate-400 transition-colors hover:text-red-500"
+              className="rounded-md text-slate-400 transition-colors hover:text-red-500"
               aria-label="Sair"
             >
               <LogOut size={18} />
@@ -111,7 +111,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           <Outlet />
         </main>
       </div>

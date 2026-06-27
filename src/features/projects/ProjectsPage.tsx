@@ -60,7 +60,7 @@ export function ProjectsPage() {
                 <div className="mb-2 flex items-center justify-between">
                   <button
                     onClick={() => navigate(`/projetos/${p.id}`)}
-                    className="text-left font-semibold text-slate-900 hover:text-brand-700"
+                    className="rounded text-left font-semibold text-slate-900 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
                   >
                     {p.name}
                   </button>
@@ -71,7 +71,7 @@ export function ProjectsPage() {
                   <span>{p.sector}</span>
                   <span>{p.createdAt}</span>
                 </div>
-                <div className="flex gap-2 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                   <Button size="sm" variant="ghost" onClick={() => navigate(`/projetos/${p.id}`)}>
                     <Eye size={15} /> Ver
                   </Button>
@@ -80,7 +80,7 @@ export function ProjectsPage() {
                       <Button size="sm" variant="ghost" onClick={() => navigate(`/projetos/${p.id}/editar`)}>
                         <Pencil size={15} /> Editar
                       </Button>
-                      <Button size="sm" variant="ghost" className="ml-auto text-red-500 hover:bg-red-50" onClick={() => setTarget(p)}>
+                      <Button size="sm" variant="ghost" className="ml-auto text-red-500 hover:bg-red-50" onClick={() => setTarget(p)} aria-label={`Excluir ${p.name}`}>
                         <Trash2 size={15} />
                       </Button>
                     </>

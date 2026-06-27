@@ -79,7 +79,7 @@ export function CriterionFormModal({
         <Field label="Nome do critério">
           <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Dimensão">
             <Select
               value={form.dimension}
@@ -100,7 +100,7 @@ export function CriterionFormModal({
             </Select>
           </Field>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Escala máxima">
             <Input
               type="number"
