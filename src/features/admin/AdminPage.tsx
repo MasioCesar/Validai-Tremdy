@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { MessageSquare, Plus, Pencil, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -13,6 +13,7 @@ import {
   useCriteria,
   useDeleteCriterion,
   useDeleteUser,
+  useUsabilityFeedback,
   useUsers,
 } from '@/hooks/useData'
 import { toast } from '@/store/toast'
@@ -40,6 +41,7 @@ function IconBtn({ onClick, danger, label, children }: { onClick: () => void; da
 export function AdminPage() {
   const { data: users = [], isLoading: loadingUsers } = useUsers()
   const { data: criteria = [], isLoading: loadingCriteria } = useCriteria()
+  const { data: feedback = [], isLoading: loadingFeedback } = useUsabilityFeedback()
   const deleteUser = useDeleteUser()
   const deleteCriterion = useDeleteCriterion()
 
@@ -158,6 +160,50 @@ export function AdminPage() {
           </CardBody>
         </Card>
       </div>
+
+      <Card className="mt-6">
+        <CardHeader
+          title="Feedback de usabilidade"
+          subtitle={`${feedback.length} registros dos testes com usuários`}
+          action={<MessageSquare size={18} className="text-slate-400" />}
+        />
+        <CardBody className={feedback.length === 0 ? '' : 'p-0'}>
+          {loadingFeedback ? (
+            <LoadingState />
+          ) : feedback.length === 0 ? (
+            <p className="text-sm text-slate-400">Nenhum feedback registrado ainda.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[42rem] text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 text-left text-xs uppercase tracking-wide text-slate-400">
+                    <th className="px-5 py-2">Data</th>
+                    <th className="px-3 py-2">Tela</th>
+                    <th className="px-3 py-2">Usuário</th>
+                    <th className="px-3 py-2">Nota</th>
+                    <th className="px-3 py-2">Comentário</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {feedback.map((item) => (
+                    <tr key={item.id} className="border-b border-slate-50 last:border-0">
+                      <td className="px-5 py-3 text-slate-600">{item.createdAt}</td>
+                      <td className="px-3 py-3 font-medium text-slate-800">{item.page}</td>
+                      <td className="px-3 py-3 text-slate-600">{item.userName}</td>
+                      <td className="px-3 py-3">
+                        <Badge tone={item.rating >= 4 ? 'green' : item.rating === 3 ? 'amber' : 'slate'}>
+                          {item.rating}/5
+                        </Badge>
+                      </td>
+                      <td className="px-3 py-3 text-slate-700">{item.comment}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardBody>
+      </Card>
 
       <UserFormModal open={userModal.open} initial={userModal.initial} onClose={() => setUserModal({ open: false, initial: null })} />
       <CriterionFormModal open={critModal.open} initial={critModal.initial} onClose={() => setCritModal({ open: false, initial: null })} />

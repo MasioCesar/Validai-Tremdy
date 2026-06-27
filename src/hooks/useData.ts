@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/services/api/client'
-import type { Criterion, Dimension, Evaluation, Project, User } from '@/domain/types'
+import type { Criterion, Dimension, Evaluation, Project, UsabilityFeedback, User } from '@/domain/types'
 
 // --- Queries ---------------------------------------------------------------
 
@@ -33,6 +33,10 @@ export function useRanking(weights?: Record<Dimension, number>) {
 
 export function useEvaluations() {
   return useQuery({ queryKey: ['evaluations'], queryFn: () => api.getEvaluations() })
+}
+
+export function useUsabilityFeedback() {
+  return useQuery({ queryKey: ['usability-feedback'], queryFn: () => api.getUsabilityFeedback() })
 }
 
 // --- Mutations -------------------------------------------------------------
@@ -122,6 +126,15 @@ export function useSaveEvaluation() {
   return useMutation({
     mutationFn: (input: Omit<Evaluation, 'id' | 'createdAt'>) => api.saveEvaluation(input),
     onSuccess: () => invalidate(['evaluations']),
+  })
+}
+
+export function useSaveUsabilityFeedback() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: (input: Omit<UsabilityFeedback, 'id' | 'createdAt'>) =>
+      api.saveUsabilityFeedback(input),
+    onSuccess: () => invalidate(['usability-feedback']),
   })
 }
 

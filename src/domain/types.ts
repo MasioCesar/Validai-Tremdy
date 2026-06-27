@@ -72,6 +72,17 @@ export interface Evaluation {
   ranking: RankingResult[]
 }
 
+/** Feedback de usabilidade coletado durante testes do protótipo. */
+export interface UsabilityFeedback {
+  id: string
+  userId: string
+  userName: string
+  page: string
+  rating: number
+  comment: string
+  createdAt: string
+}
+
 /** Resultado da calibração de pesos por Machine Learning. */
 export interface CalibrationResult {
   criterionWeights: Record<string, number>
