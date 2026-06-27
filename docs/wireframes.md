@@ -1,6 +1,6 @@
 # Wireframes — Validaí
 
-Documentação visual das telas do protótipo MT3. As capturas estão em [`screenshots/`](../screenshots/).
+Documentação visual das telas do protótipo MT3. As capturas originais ficam em [`screenshots/`](../screenshots/).
 
 ## Mapa de acesso por papel
 
@@ -21,13 +21,14 @@ Documentação visual das telas do protótipo MT3. As capturas estão em [`scree
 
 ## 1. Login (todos os papéis)
 
-**Rota:** `/login`  
-**Arquivo:** [`login.png`](../screenshots/login.png)
+**Rota:** `/login`
+
+![Login — e-mail institucional e acesso rápido por papel](../screenshots/login.png)
 
 Tela de entrada com e-mail institucional e botão **Entrar**. Na demo, três atalhos de acesso rápido direcionam ao fluxo de cada papel:
 
-- **Administrador** 
-- **Avaliador** 
+- **Administrador**
+- **Avaliador**
 - **Gestor**
 
 ---
@@ -38,8 +39,9 @@ Layout comum: barra lateral (Dashboard, Projetos, Avaliação), cabeçalho com n
 
 ### 2.1 Dashboard de Resultados
 
-**Rota:** `/`  
-**Arquivo:** [`admin_dashboard.png`](../screenshots/admin_dashboard.png)
+**Rota:** `/`
+
+![Dashboard de Resultados — ranking TOPSIS, radar e trilha de auditoria](../screenshots/admin_dashboard.png)
 
 Painel consolidado do ranking TOPSIS:
 
@@ -52,8 +54,9 @@ Painel consolidado do ranking TOPSIS:
 
 ### 2.2 Projetos — listagem
 
-**Rota:** `/projetos`  
-**Arquivo:** [`admin_projetos.png`](../screenshots/admin_projetos.png)
+**Rota:** `/projetos`
+
+![Projetos — listagem com cards e ações CRUD](../screenshots/admin_projetos.png)
 
 Grade de cards com nome, estágio (MVP / Tração / Escala), descrição, setor e data. Ações por card:
 
@@ -65,8 +68,9 @@ Botão **+ Novo projeto** no canto superior direito.
 
 ### 2.3 Projetos — novo
 
-**Rota:** `/projetos/novo`  
-**Arquivo:** [`admin_projetos_novo_projeto.png`](../screenshots/admin_projetos_novo_projeto.png)
+**Rota:** `/projetos/novo`
+
+![Projetos — formulário de novo projeto](../screenshots/admin_projetos_novo_projeto.png)
 
 Formulário dinâmico em duas seções:
 
@@ -77,8 +81,9 @@ Ações: **Cancelar** · **Salvar projeto**
 
 ### 2.4 Projetos — detalhe
 
-**Rota:** `/projetos/:id`  
-**Arquivo:** [`admin_projetos_ver.png`](../screenshots/admin_projetos_ver.png)
+**Rota:** `/projetos/:id`
+
+![Projetos — detalhe do projeto AgroSense](../screenshots/admin_projetos_ver.png)
 
 Visualização somente leitura do projeto selecionado:
 
@@ -88,15 +93,17 @@ Visualização somente leitura do projeto selecionado:
 
 ### 2.5 Projetos — editar
 
-**Rota:** `/projetos/:id/editar`  
-**Arquivo:** [`admin_projetos_editar_projetos.png`](../screenshots/admin_projetos_editar_projetos.png)
+**Rota:** `/projetos/:id/editar`
+
+![Projetos — formulário de edição](../screenshots/admin_projetos_editar_projetos.png)
 
 Mesma estrutura do formulário de criação, pré-preenchida com os dados do projeto. Critérios carregados da configuração do sistema.
 
 ### 2.6 Avaliação — Elicitação AHP
 
-**Rota:** `/avaliacao`  
-**Arquivo:** [`admin_avaliação.png`](../screenshots/admin_avaliação.png)
+**Rota:** `/avaliacao`
+
+![Avaliação — elicitação AHP, pesos, ranking TOPSIS e calibração ML](../screenshots/admin_avaliação.png)
 
 Módulo de suporte multicritério em tempo real:
 
@@ -114,8 +121,9 @@ Módulo de suporte multicritério em tempo real:
 
 ### 3.1 Administração — visão geral
 
-**Rota:** `/admin`  
-**Arquivo:** [`admin_administração.png`](../screenshots/admin_administração.png)
+**Rota:** `/admin`
+
+![Administração — usuários RBAC e critérios de avaliação](../screenshots/admin_administração.png)
 
 Dois painéis lado a lado:
 
@@ -125,19 +133,19 @@ Dois painéis lado a lado:
 
 ### 3.2 Modal — Novo usuário
 
-**Arquivo:** [`admin_administração_usuario_novo.png`](../screenshots/admin_administração_usuario_novo.png)
+![Administração — modal novo usuário](../screenshots/admin_administração_usuario_novo.png)
 
 Campos: **Nome**, **E-mail**, **Papel** (select). Ações: **Cancelar** · **Salvar**.
 
 ### 3.3 Modal — Editar usuário
 
-**Arquivo:** [`admin_administração_usuário_editar.png`](../screenshots/admin_administração_usuário_editar.png)
+![Administração — modal editar usuário](../screenshots/admin_administração_usuário_editar.png)
 
 Mesmos campos, pré-preenchidos. Permite alterar nome, e-mail e papel RBAC.
 
 ### 3.4 Modal — Novo critério
 
-**Arquivo:** [`admin_administração_critério_novo.png`](../screenshots/admin_administração_critério_novo.png)
+![Administração — modal novo critério](../screenshots/admin_administração_critério_novo.png)
 
 Campos:
 
@@ -149,7 +157,7 @@ Campos:
 
 ### 3.5 Modal — Editar critério
 
-**Arquivo:** [`admin_administração_criterio_editar.png`](../screenshots/admin_administração_criterio_editar.png)
+![Administração — modal editar critério](../screenshots/admin_administração_criterio_editar.png)
 
 Mesma estrutura do modal de criação, com dados do critério selecionado.
 
@@ -161,15 +169,17 @@ Menu reduzido: **Dashboard** e **Projetos** (sem Avaliação nem Administração
 
 ### 4.1 Dashboard de Resultados
 
-**Rota:** `/`  
-**Arquivo:** [`gestor_dashboard.png`](../screenshots/gestor_dashboard.png)
+**Rota:** `/`
+
+![Gestor — Dashboard de Resultados](../screenshots/gestor_dashboard.png)
 
 Mesmo conteúdo analítico do Administrador/Avaliador (KPIs, ranking, radar, trilha de auditoria com exportação). Usuário de exemplo: **Carla Mendes · Gestor**.
 
 ### 4.2 Projetos — listagem (leitura)
 
-**Rota:** `/projetos`  
-**Arquivo:** [`gestor_projetos.png`](../screenshots/gestor_projetos.png)
+**Rota:** `/projetos`
+
+![Gestor — Projetos em modo leitura](../screenshots/gestor_projetos.png)
 
 Grade de cards idêntica à dos demais papéis, porém **sem** botão **+ Novo projeto** e **sem** ações Editar/Excluir — apenas **Ver** em cada card.
 
